@@ -1,0 +1,181 @@
+import React from 'react';
+
+// Main App component that simulates the routing logic
+const App = () => {
+  // We use state to simulate the browser's current URL path.
+  // This replaces the functionality of a routing library.
+  const [currentPath, setCurrentPath] = React.useState('/');
+
+  // --- Utility Components (Simulating Router concepts) ---
+
+  // Custom NavButton to simulate the <Link> component
+  const NavButton = ({ to, children }) => {
+    const isActive = currentPath.startsWith(to) && to !== '/' ? true : currentPath === to;
+
+    return (
+      <button
+        onClick={() => setCurrentPath(to)}
+        className={`
+          px-4 py-2 rounded-full transition-all duration-200 font-semibold text-sm
+          ${isActive
+            ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/50'
+            : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
+          }
+        `}
+      >
+        {children}
+      </button>
+    );
+  };
+
+  // Custom Outlet component to render child routes
+  const Outlet = () => {
+    // Determine the nested path part after '/dashboard'
+    // E.g., if currentPath is '/dashboard/profile', nestedPath is '/profile'
+    // If currentPath is '/dashboard', nestedPath is ''
+    const nestedPath = currentPath.replace('/dashboard', '');
+
+    if (nestedPath.includes('/profile')) {
+      return <ProfilePage />;
+    }
+    if (nestedPath.includes('/settings')) {
+      return <SettingsPage />;
+    }
+    // Default route for /dashboard
+    return <SummaryPage />;
+  };
+
+  // --- Page Components ---
+
+  const Home = () => (
+    <div className="p-10 text-center">
+      <h2 className="text-4xl font-extrabold text-gray-800 mb-4">🏠 Home Page</h2>
+      <p className="text-xl text-gray-600">This is the landing page. Click 'Dashboard' to experience nested routes.</p>
+    </div>
+  );
+
+  const SummaryPage = () => (
+    <div className="p-8 bg-blue-50 rounded-lg shadow-lg border-l-4 border-blue-500 h-full">
+      <h3 className="text-3xl font-bold text-blue-800 mb-3">Dashboard Summary</h3>
+      <p className="text-blue-700">This is the default content for the `/dashboard` route.</p>
+      <p className="mt-4 text-sm text-gray-600">
+        Use the menu on the left (simulating nested links) to navigate to the Profile or Settings views.
+      </p>
+    </div>
+  );
+
+  const ProfilePage = () => (
+    <div className="p-8 bg-purple-50 rounded-lg shadow-lg border-l-4 border-purple-500 h-full">
+      <h3 className="text-3xl font-bold text-purple-800 mb-3">👤 User Profile</h3>
+      <p className="text-purple-700">This content is rendered at the **`/dashboard/profile`** nested route.</p>
+      <div className="mt-4 p-4 bg-white rounded-md shadow-inner text-gray-700">
+        <p><strong>Name:</strong> Alex Johnson</p>
+        <p><strong>Role:</strong> Administrator</p>
+      </div>
+    </div>
+  );
+
+  const SettingsPage = () => (
+    <div className="p-8 bg-green-50 rounded-lg shadow-lg border-l-4 border-green-500 h-full">
+      <h3 className="text-3xl font-bold text-green-800 mb-3">⚙️ Application Settings</h3>
+      <p className="text-green-700">This content is rendered at the **`/dashboard/settings`** nested route.</p>
+      <ul className="mt-4 space-y-2 text-gray-700">
+        <li>Notification Preference: Email</li>
+        <li>Theme: Light</li>
+      </ul>
+    </div>
+  );
+
+  // The Dashboard component acts as the layout for the nested routes.
+  const Dashboard = () => {
+    return (
+      <div className="flex flex-col lg:flex-row h-full">
+        {/* Sidebar for Nested Navigation */}
+        <aside className="lg:w-64 w-full bg-gray-800 p-6 rounded-l-xl lg:rounded-t-none rounded-t-xl shadow-inner">
+          <h2 className="text-2xl font-bold text-white mb-6">Dashboard Links</h2>
+          <div className="flex lg:flex-col space-x-3 lg:space-x-0 lg:space-y-4 overflow-x-auto pb-4 lg:pb-0">
+            {/* Nested Links */}
+            <button
+              onClick={() => setCurrentPath('/dashboard')}
+              className={`text-left w-full px-4 py-3 rounded-xl transition-all font-medium ${
+                currentPath === '/dashboard' || currentPath === '/dashboard/'
+                  ? 'bg-blue-500 text-white shadow-md'
+                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+              }`}
+            >
+              Summary (Default)
+            </button>
+            <button
+              onClick={() => setCurrentPath('/dashboard/profile')}
+              className={`text-left w-full px-4 py-3 rounded-xl transition-all font-medium ${
+                currentPath === '/dashboard/profile'
+                  ? 'bg-blue-500 text-white shadow-md'
+                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+              }`}
+            >
+              Profile
+            </button>
+            <button
+              onClick={() => setCurrentPath('/dashboard/settings')}
+              className={`text-left w-full px-4 py-3 rounded-xl transition-all font-medium ${
+                currentPath === '/dashboard/settings'
+                  ? 'bg-blue-500 text-white shadow-md'
+                  : 'text-gray-300 hover:bg-gray-700 hover:text-white'
+              }`}
+            >
+              Settings
+            </button>
+          </div>
+        </aside>
+
+        {/* Content Area (Where the Outlet renders the child routes) */}
+        <main className="flex-1 p-6 bg-gray-100 overflow-y-auto rounded-r-xl lg:rounded-b-xl lg:rounded-l-none rounded-b-xl">
+          <div className="h-full">
+            <h1 className="text-4xl font-extrabold text-gray-800 mb-6 border-b pb-3">Dashboard Layout</h1>
+            {/* This is the Outlet - it renders the correct nested component based on the path */}
+            <Outlet />
+          </div>
+        </main>
+      </div>
+    );
+  };
+
+  // --- Main Router Logic ---
+
+  let PageComponent;
+  if (currentPath.startsWith('/dashboard')) {
+    PageComponent = Dashboard;
+  } else {
+    PageComponent = Home;
+  }
+
+  // --- Render ---
+
+  return (
+    <div className="min-h-screen bg-gray-100 p-4 font-sans flex flex-col">
+      {/* Top Navigation Bar */}
+      <nav className="bg-white p-4 shadow-xl rounded-2xl mb-4">
+        <div className="flex justify-between items-center max-w-7xl mx-auto">
+          <span className="text-3xl font-black text-blue-700 tracking-tight">AppRoutes</span>
+          <div className="space-x-4">
+            <NavButton to="/">Home</NavButton>
+            <NavButton to="/dashboard">Dashboard</NavButton>
+          </div>
+        </div>
+      </nav>
+
+      {/* Main Content Area */}
+      <div className="flex-1 max-w-7xl mx-auto w-full bg-white rounded-xl shadow-2xl overflow-hidden border border-gray-200">
+        <PageComponent />
+      </div>
+
+      <footer className="text-center mt-4 text-gray-500 text-sm">
+        Current Simulated Path: <span className="font-mono bg-gray-200 p-1 rounded text-xs text-black">{currentPath}</span>
+        <br />
+        <span className="text-xs italic mt-1 block">Routing simulated using React state, replacing `react-router-dom`'s Link and Outlet.</span>
+      </footer>
+    </div>
+  );
+}
+
+export default App;
